@@ -109,16 +109,16 @@ async def balancer_handler(request):
         try:
             content_id = int(content_id)
         except Exception:
-            log.info("Invalid ID '%s' requested; skipping ..", content_id)
-            continue
+            log.info("Invalid ID '%s' requested; aborting ..", content_id)
+            return web.HTTPBadRequest()
 
         content_entry = BANANAS_SERVER_APPLICATION.get_by_content_id(content_id)
 
         # TODO -- Implement trottling for IPs that hit this a lot. These are
         # most likely people scanning all IDs.
         if content_entry is None:
-            log.info("Invalid ID '%d' requested; skipping ..", content_id)
-            continue
+            log.info("Invalid ID '%d' requested; aborting ..", content_id)
+            return web.HTTPBadRequest()
 
         stats_download_http_count.labels(
             content_type=get_folder_name_from_content_type(content_entry.content_type)
